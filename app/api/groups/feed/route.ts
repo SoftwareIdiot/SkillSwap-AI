@@ -61,6 +61,9 @@ export async function GET(request: NextRequest) {
     const paths = data
       .filter((post) => post.media_type)
       .map((post) => `${post.author_id}/${post.id}`);
+    if (paths.some((path) => path.includes(".."))) {
+      throw new Error("Invalid file path");
+    }
     const [profiles, signed] = await Promise.all([
       ids.length
         ? client.from("profiles").select("id,full_name,username").in("id", ids)
